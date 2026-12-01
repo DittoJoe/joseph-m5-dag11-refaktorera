@@ -7,86 +7,85 @@ export function nollstallKvittonummer(): void {
 }
 
 export function beraknaOrder(r: KassaRad[], k: string): Order {
-  var d = 0;
-  var m = 0;
-  var rab = 0;
-  var rader2: { namn: string; summa: number }[] = [];
-  for (var i = 0; i < r.length; i++) {
-    var x = r[i];
-    var s = x.pris * x.antal;
-    if (x.antal >= 10) {
-      s = s - s * 0.05;
+  let delsumma = 0;
+  let moms = 0;
+  let rabatt = 0;
+  let rader2: { namn: string; summa: number }[] = [];
+  for (let i = 0; i < r.length; i++) {
+    let summa = r[i].pris * r[i].antal;
+    if (r[i].antal >= 10) {
+      summa = summa - summa * 0.05;
     }
-    d = d + s;
-    if (x.kategori == "present") {
-      m = m + s * 0.25 / 1.25;
+    delsumma = delsumma + summa;
+    if (r[i].kategori == "present") {
+      moms = moms + summa * 0.25 / 1.25;
     } else {
-      if (x.kategori == "bakverk") {
-        m = m + s * 0.12 / 1.12;
+      if (r[i].kategori == "bakverk") {
+        moms = moms + summa * 0.12 / 1.12;
       } else {
-        if (x.kategori == "lunch") {
-          m = m + s * 0.12 / 1.12;
+        if (r[i].kategori == "lunch") {
+          moms = moms + summa * 0.12 / 1.12;
         } else {
-          if (x.kategori == "dryck") {
-            m = m + s * 0.12 / 1.12;
+          if (r[i].kategori == "dryck") {
+            moms = moms + summa * 0.12 / 1.12;
           } else {
-            m = m + s * 0.25 / 1.25;
+            moms = moms + summa * 0.25 / 1.25;
           }
         }
       }
     }
-    rader2.push({ namn: x.namn, summa: Math.round(s * 100) / 100 });
+    rader2.push({ namn: r[i].namn, summa: Math.round(summa * 100) / 100 });
   }
   if (k == "STUDENT") {
-    rab = d * 0.1;
+    rabatt = delsumma * 0.1;
   } else if (k == "VÄNNER") {
-    if (d >= 100) {
-      rab = d * 0.15;
+    if (delsumma >= 100) {
+      rabatt = delsumma * 0.15;
     } else {
-      rab = 0;
+      rabatt = 0;
     }
   } else {
-    rab = 0;
+    rabatt = 0;
   }
-  var ratt = m - m * (rab / d);
-  if (d == 0) {
+  let ratt = moms - moms * (rabatt / delsumma);
+  if (delsumma == 0) {
     ratt = 0;
   }
-  var t = d - rab;
+  let total = delsumma - rabatt;
   return {
-    delsumma: Math.round(d * 100) / 100,
-    rabatt: Math.round(rab * 100) / 100,
+    delsumma: Math.round(delsumma * 100) / 100,
+    rabatt: Math.round(rabatt * 100) / 100,
     moms: Math.round(ratt * 100) / 100,
-    total: Math.round(t * 100) / 100,
+    total: Math.round(total * 100) / 100,
     rader: rader2,
   };
 }
 
 export function skapaKvitto(r: KassaRad[], k: string): string {
   number = number + 1;
-  var o = beraknaOrder(r, k);
-  var s = "KAFÉ KARDEMUMMA\n";
+  let order = beraknaOrder(r, k);
+  let s = "KAFÉ KARDEMUMMA\n";
   s = s + "Kvitto nr " + (number < 10 ? "00" + number : number < 100 ? "0" + number : number) + "\n";
   s = s + "----------------\n";
-  for (var i = 0; i < o.rader.length; i++) {
-    var a = o.rader[i].summa.toFixed(2).replace(".", ",");
-    s = s + o.rader[i].namn + ": " + a + " kr\n";
+  for (let i = 0; i < order.rader.length; i++) {
+    let a = order.rader[i].summa.toFixed(2).replace(".", ",");
+    s = s + order.rader[i].namn + ": " + a + " kr\n";
   }
   s = s + "----------------\n";
-  s = s + "Delsumma: " + o.delsumma.toFixed(2).replace(".", ",") + " kr\n";
-  if (o.rabatt > 0) {
-    s = s + "Rabatt: -" + o.rabatt.toFixed(2).replace(".", ",") + " kr\n";
+  s = s + "Delsumma: " + order.delsumma.toFixed(2).replace(".", ",") + " kr\n";
+  if (order.rabatt > 0) {
+    s = s + "Rabatt: -" + order.rabatt.toFixed(2).replace(".", ",") + " kr\n";
   }
-  s = s + "Varav moms: " + o.moms.toFixed(2).replace(".", ",") + " kr\n";
-  s = s + "Att betala: " + o.total.toFixed(2).replace(".", ",") + " kr";
+  s = s + "Varav moms: " + order.moms.toFixed(2).replace(".", ",") + " kr\n";
+  s = s + "Att betala: " + order.total.toFixed(2).replace(".", ",") + " kr";
   return s;
 }
 
 export function sokRatter<T extends Sokbar>(m: T[], q: string, f?: string | null): T[] {
-  var res: T[] = [];
-  var qq = q.trim().toLowerCase();
-  for (var i = 0; i < m.length; i++) {
-    var ok = true;
+  let res: T[] = [];
+  let qq = q.trim().toLowerCase();
+  for (let i = 0; i < m.length; i++) {
+    let ok = true;
     if (qq != "") {
       if (m[i].namn.toLowerCase().indexOf(qq) == -1) {
         ok = false;
@@ -101,10 +100,10 @@ export function sokRatter<T extends Sokbar>(m: T[], q: string, f?: string | null
       res.push(m[i]);
     }
   }
-  for (var a = 0; a < res.length; a++) {
-    for (var b = a + 1; b < res.length; b++) {
+  for (let a = 0; a < res.length; a++) {
+    for (let b = a + 1; b < res.length; b++) {
       if (res[a].namn.localeCompare(res[b].namn, "sv") > 0) {
-        var tmp = res[a];
+        let tmp = res[a];
         res[a] = res[b];
         res[b] = tmp;
       }
