@@ -1,14 +1,9 @@
-// Kafé Kardemummas kassa. Det fungerar, men koden är en röra.
-// Ditt jobb idag: göra den ren UTAN att ändra vad den gör. Testerna i tests.ts är ditt skyddsnät.
-// De anropar bara de tre exporterade funktionerna nedan, så allt inuti får du bygga om.
-// OBS: momssatserna och koderna är påhittade för övningen.
-
 import type { KassaRad, Order, Sokbar } from "./typer";
 
-var nr = 0;
+let number = 0;
 
 export function nollstallKvittonummer(): void {
-  nr = 0;
+  number = 0;
 }
 
 export function beraknaOrder(r: KassaRad[], k: string): Order {
@@ -68,10 +63,10 @@ export function beraknaOrder(r: KassaRad[], k: string): Order {
 }
 
 export function skapaKvitto(r: KassaRad[], k: string): string {
-  nr = nr + 1;
+  number = number + 1;
   var o = beraknaOrder(r, k);
   var s = "KAFÉ KARDEMUMMA\n";
-  s = s + "Kvitto nr " + (nr < 10 ? "00" + nr : nr < 100 ? "0" + nr : nr) + "\n";
+  s = s + "Kvitto nr " + (number < 10 ? "00" + number : number < 100 ? "0" + number : number) + "\n";
   s = s + "----------------\n";
   for (var i = 0; i < o.rader.length; i++) {
     var a = o.rader[i].summa.toFixed(2).replace(".", ",");
